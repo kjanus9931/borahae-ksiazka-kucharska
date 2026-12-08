@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Borahae – książka kucharska</title>
+  <meta name="theme-color" content="#241B2B">
+  <meta name="description" content="Moja książka kucharska: przepisy, przeliczanie porcji, tryb gotowania i menu.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="ikony/ikona-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="ikony/ikona-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styl.css">
+</head>
+<body>
+  <header class="gora">
+    <a class="znak" href="#/" aria-label="Borahae, strona główna">
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      <span lang="ko">보라해</span>
+    </a>
+    <h1 id="tytul" class="tytul">Borahae</h1>
+  </header>
+
+  <main id="widok" class="widok" tabindex="-1"></main>
+
+  <div id="komunikat" class="komunikat" role="status" aria-live="polite" hidden></div>
+
+  <nav class="dol" aria-label="Główne menu">
+    <a href="#/" data-zakladka="start">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Start
+    </a>
+    <a href="#/przepisy" data-zakladka="przepisy">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Przepisy
+    </a>
+    <a href="#/menu" data-zakladka="menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>Menu
+    </a>
+    <a href="#/ustawienia" data-zakladka="ustawienia">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Ustawienia
+    </a>
+  </nav>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
