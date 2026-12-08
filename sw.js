@@ -1,12 +1,17 @@
 // Service worker: zapamiętuje pliki aplikacji, żeby otwierała się także bez internetu.
 // Przy każdej zmianie plików aplikacji podbij numer wersji, wtedy telefon pobierze nowe.
-const WERSJA = 'borahae-v2';
+const WERSJA = 'borahae-v3';
 const PLIKI = [
   './',
   'index.html',
   'css/styl.css',
   'js/app.js',
   'js/api.js',
+  'js/dane.js',
+  'js/format.js',
+  'js/parser.js',
+  'js/przepisy.js',
+  'js/wspolne.js',
   'manifest.webmanifest',
   'ikony/ikona-192.png',
   'ikony/ikona-512.png'

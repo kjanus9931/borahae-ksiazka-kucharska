@@ -55,6 +55,22 @@ function doPost(e) {
         return odpowiedz({ ok: true, przepisy: czytaj('Przepisy') });
       case 'dodajPrzepis':
         return odpowiedz({ ok: true, id: dodajPrzepis(zap.przepis || {}) });
+      case 'wszystko':
+        return odpowiedz({
+          ok: true,
+          przepisy: czytaj('Przepisy'),
+          skladniki: czytaj('Składniki'),
+          kroki: czytaj('Kroki'),
+          slowniki: czytaj('Słowniki')
+        });
+      case 'zapiszPrzepis':
+        return odpowiedz({ ok: true, id: zapiszPrzepis(zap.przepis || {}, zap.skladniki || [], zap.kroki || []) });
+      case 'usunPrzepis':
+        usunPrzepis(String(zap.id || ''));
+        return odpowiedz({ ok: true });
+      case 'dodajSlownik':
+        dodajSlownik(String(zap.etykieta || ''), String(zap.wartosc || ''));
+        return odpowiedz({ ok: true });
       default:
         return odpowiedz({ ok: false, blad: 'Nieznana akcja: ' + zap.akcja });
     }
@@ -135,4 +151,100 @@ function dodajPrzepis(p) {
   } finally {
     blokada.releaseLock();
   }
+}
+
+// ---------- Kawałek 2: pełne przepisy ----------
+
+/** Zamienia wartość na bezpieczną do zapisu: liczby zostają liczbami, tekst nie może zaczynać się jak formuła. */
+function bezpieczny(v) {
+  if (v === undefined || v === null) return '';
+  if (typeof v === 'number' && isFinite(v)) return v;
+  if (typeof v === 'boolean' || v instanceof Date) return v;
+  const t = String(v).slice(0, 5000);
+  return /^[=+\-@]/.test(t) ? "'" + t : t;
+}
+
+function arkusz(nazwa) {
+  const ark = SpreadsheetApp.getActive().getSheetByName(nazwa);
+  if (!ark) throw new Error('Brak zakładki „' + nazwa + '”. Kliknij w aplikacji „Przygotuj arkusz”.');
+  return ark;
+}
+
+/** Zastępuje wszystkie wiersze danego przepisu w zakładce (Składniki, Kroki, Komentarze) nowymi. */
+function zastapWiersze(nazwa, id, obiekty) {
+  const ark = arkusz(nazwa);
+  const kol = ZAKLADKI[nazwa];
+  const dane = ark.getDataRange().getValues();
+  const zostaja = dane.slice(1).filter(function (w) { return String(w[0]) !== id && w.join('') !== ''; });
+  const nowe = obiekty.map(function (o, i) {
+    return kol.map(function (k) {
+      if (k === 'przepis_id') return id;
+      if (k === 'kolejnosc') return i + 1;
+      return bezpieczny(o[k]);
+    });
+  });
+  const wszystkie = zostaja.map(function (w) { return kol.map(function (_, i) { return bezpieczny(w[i]); }); }).concat(nowe);
+  if (ark.getMaxRows() > 1) ark.getRange(2, 1, ark.getMaxRows() - 1, kol.length).clearContent();
+  if (wszystkie.length) ark.getRange(2, 1, wszystkie.length, kol.length).setValues(wszystkie);
+}
+
+/** Zapisuje nowy albo zmieniony przepis razem ze składnikami i krokami. Zwraca id. */
+function zapiszPrzepis(p, skladniki, kroki) {
+  if (!p.nazwa || !String(p.nazwa).trim()) throw new Error('Przepis musi mieć nazwę.');
+  const blokada = LockService.getScriptLock();
+  blokada.waitLock(20000);
+  try {
+    const ark = arkusz('Przepisy');
+    const kol = ZAKLADKI['Przepisy'];
+    const dane = ark.getDataRange().getValues();
+    const teraz = new Date();
+    let id = p.id ? String(p.id) : '';
+    let nrWiersza = -1;
+    if (id) {
+      for (let i = 1; i < dane.length; i++) if (String(dane[i][0]) === id) { nrWiersza = i + 1; break; }
+    }
+    if (!id || nrWiersza === -1) id = id || Utilities.getUuid().slice(0, 8);
+    const stary = nrWiersza > 0 ? dane[nrWiersza - 1] : null;
+    const wiersz = kol.map(function (k, i) {
+      if (k === 'id') return id;
+      if (k === 'dodano') return stary ? stary[i] : teraz;
+      if (k === 'zmieniono') return teraz;
+      return bezpieczny(p[k]);
+    });
+    if (nrWiersza > 0) ark.getRange(nrWiersza, 1, 1, kol.length).setValues([wiersz]);
+    else ark.appendRow(wiersz);
+    zastapWiersze('Składniki', id, skladniki);
+    zastapWiersze('Kroki', id, kroki);
+    return id;
+  } finally {
+    blokada.releaseLock();
+  }
+}
+
+/** Usuwa przepis z wszystkich zakładek. */
+function usunPrzepis(id) {
+  if (!id) throw new Error('Brak id przepisu.');
+  const blokada = LockService.getScriptLock();
+  blokada.waitLock(20000);
+  try {
+    const ark = arkusz('Przepisy');
+    const dane = ark.getDataRange().getValues();
+    for (let i = dane.length - 1; i >= 1; i--) if (String(dane[i][0]) === id) ark.deleteRow(i + 1);
+    zastapWiersze('Składniki', id, []);
+    zastapWiersze('Kroki', id, []);
+    zastapWiersze('Komentarze', id, []);
+  } finally {
+    blokada.releaseLock();
+  }
+}
+
+/** Dopisuje nową wartość do słownika, jeśli jej jeszcze nie ma. */
+function dodajSlownik(etykieta, wartosc) {
+  etykieta = etykieta.trim(); wartosc = wartosc.trim();
+  if (!etykieta || !wartosc) throw new Error('Brak etykiety albo wartości.');
+  const ark = arkusz('Słowniki');
+  const jest = ark.getDataRange().getValues().some(function (w) {
+    return String(w[0]).trim() === etykieta && String(w[1]).trim().toLowerCase() === wartosc.toLowerCase();
+  });
+  if (!jest) ark.appendRow([etykieta, bezpieczny(wartosc)]);
 }

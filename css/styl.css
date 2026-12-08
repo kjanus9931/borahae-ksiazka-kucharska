@@ -172,6 +172,87 @@ button { cursor: pointer; }
 
 .ladowanie { color: var(--przygaszony); font-style: italic; }
 
+/* Lista: szukanie */
+.szukaj { align-items: stretch; }
+.szukaj input {
+  flex: 1 1 220px; min-height: 48px; padding: 10px 14px; border-radius: 10px;
+  border: 1.5px solid var(--obwodka); background: var(--powierzchnia); font-size: 16px;
+}
+.szukaj input:focus { border-color: var(--zloto); outline: none; }
+.szukaj .przycisk { flex: 0 1 auto; }
+.kafel:hover { color: var(--tekst); border-color: var(--zloto); }
+
+/* Karta przepisu */
+.wstecz { align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; font-size: 15px; text-decoration: none; }
+.naglowek-przepisu {
+  height: 150px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--szeryf); font-style: italic; font-size: 72px;
+  box-shadow: inset 0 0 0 7px var(--k-tlo), inset 0 0 0 8px var(--zloto);
+}
+.etykiety { display: flex; flex-wrap: wrap; gap: 6px; }
+.etykiety span {
+  padding: 4px 10px; border-radius: 999px; font-size: 13px;
+  border: 1px solid var(--obwodka); background: var(--sliwka); color: var(--lawenda);
+}
+.na-ile { font-family: var(--szeryf); font-style: italic; font-size: 19px; }
+.na-ile span { color: var(--zloto); }
+.grupa { margin: 4px 0 -4px; font-family: var(--szeryf); font-style: italic; font-weight: 500; font-size: 18px; color: var(--lawenda); }
+.skladniki { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.skladniki li { display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px dashed rgba(212, 175, 90, 0.2); }
+.skladniki li:last-child { border-bottom: 0; }
+.skladniki .ile { flex: none; width: 34%; max-width: 130px; font-weight: 600; color: var(--zloto); text-align: right; }
+.skladniki small { color: var(--przygaszony); font-size: 13px; }
+.kroki { margin: 0; padding: 0; list-style: none; counter-reset: krok; display: flex; flex-direction: column; gap: 14px; }
+.kroki li { counter-increment: krok; position: relative; padding-left: 46px; display: flex; flex-direction: column; gap: 4px; }
+.kroki li::before {
+  content: counter(krok); position: absolute; left: 0; top: -2px; width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  border: 1.5px solid var(--zloto); color: var(--zloto); font-family: var(--szeryf); font-style: italic; font-size: 17px;
+}
+.kroki strong { font-family: var(--szeryf); font-style: italic; font-weight: 500; font-size: 18px; }
+.minutnik {
+  align-self: flex-start; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600;
+  background: var(--fiolet); color: #FFFFFF;
+}
+.wskazowki { white-space: pre-line; }
+.akcje { margin-top: 10px; }
+
+/* Formularz */
+.formularz { display: flex; flex-direction: column; gap: 16px; }
+.wklej summary { cursor: pointer; font-family: var(--szeryf); font-style: italic; font-size: 20px; min-height: 32px; }
+.wklej[open] summary { margin-bottom: 6px; }
+.pole textarea.niski { min-height: 70px; }
+.kolumny { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 12px; }
+.kolumny .szeroko { grid-column: span 2; }
+@media (max-width: 420px) { .kolumny .szeroko { grid-column: 1 / -1; } }
+fieldset.diety { border: 0; margin: 0; padding: 0; }
+fieldset.diety legend { font-weight: 600; font-size: 14px; padding: 0; margin-bottom: 6px; }
+.zaznaczenia { display: flex; flex-wrap: wrap; gap: 8px; }
+.zaznaczenia label {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 10px;
+  border: 1.5px solid var(--obwodka); font-weight: 500;
+}
+.zaznaczenia input { width: 18px; height: 18px; accent-color: var(--fiolet); }
+.podglad { border: 1px dashed var(--linia-mocna); border-radius: 10px; padding: 10px 12px; background: rgba(46, 34, 54, 0.5); }
+.podglad-tytul { font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--przygaszony); margin-bottom: 4px; }
+.podglad .skladniki li { padding: 4px 0; font-size: 15px; }
+.podglad .skladniki li.grupa { color: var(--lawenda); font-family: var(--szeryf); font-style: italic; border: 0; }
+.podglad .bez-ilosci .ile { color: var(--blad); font-weight: 500; font-size: 13px; }
+.kroki.male { gap: 8px; font-size: 14px; }
+.kroki.male li { padding-left: 34px; display: block; }
+.kroki.male li::before { width: 24px; height: 24px; font-size: 13px; }
+.kroki.male strong { font-size: 15px; }
+.zapis {
+  position: sticky; bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 4;
+  padding: 10px 0; background: linear-gradient(transparent, var(--tlo) 30%);
+}
+.zapis .przycisk { width: 100%; }
+
+@media (min-width: 900px) {
+  .zapis { bottom: 0; }
+  .naglowek-przepisu { height: 190px; }
+}
+
 /* Szerszy ekran: boczne menu zamiast dolnego paska */
 @media (min-width: 900px) {
   body { padding-left: 96px; }
