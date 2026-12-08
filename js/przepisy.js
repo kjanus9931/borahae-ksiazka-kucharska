@@ -1,4 +1,4 @@
-// Ekrany przepisów: lista, karta przepisu, formularz dodawania i edycji.
+// Ekrany przepisów: lista i formularz (karta jest w karta.js) dodawania i edycji.
 import { polaczono, trybProbny } from './api.js';
 import * as dane from './dane.js';
 import { parsujCaly, parsujSkladniki, parsujKroki, skladnikiNaTekst, krokiNaTekst } from './parser.js';
@@ -72,94 +72,6 @@ export function ekranLista() {
   }).catch((err) => {
     if (!wciazNa(hash)) return;
     stan.innerHTML = `<div class="info blad">Nie udało się wczytać z arkusza: ${esc(err.message)}${dane.przepisy().length ? ' Pokazuję ostatnio zapamiętane.' : ''}</div>`;
-  });
-}
-
-// ---------- Karta przepisu ----------
-function liniaSkladnika(s) {
-  const il = ilosc(s.ilosc, s.jednostka);
-  const dodatki = [s.forma, s.dopisek].filter(Boolean).join('; ');
-  return `<li><span class="ile">${esc(il)}</span><span>${esc(s.skladnik)}${dodatki ? ` <small>${esc(dodatki)}</small>` : ''}</span></li>`;
-}
-
-function listaSkladnikow(skladniki) {
-  const grupy = [];
-  skladniki.forEach((s) => {
-    const g = s.grupa || '';
-    if (!grupy.length || grupy[grupy.length - 1].nazwa !== g) grupy.push({ nazwa: g, pozycje: [] });
-    grupy[grupy.length - 1].pozycje.push(s);
-  });
-  return grupy.map((g) => `
-    ${g.nazwa ? `<h4 class="grupa">${esc(g.nazwa)}</h4>` : ''}
-    <ul class="skladniki">${g.pozycje.map(liniaSkladnika).join('')}</ul>`).join('');
-}
-
-export function ekranKarta(id, probowano = false) {
-  zaznaczZakladke('przepisy');
-  const p = dane.przepis(id);
-  if (!p && !probowano && polaczono()) {
-    // np. link otwarty na nowym urządzeniu: najpierw wczytaj z arkusza
-    const hash = location.hash;
-    ustawTytul('Przepis');
-    widok.innerHTML = '<div class="info">Wczytuję przepis…</div>';
-    dane.odswiez().catch(() => {}).then(() => { if (wciazNa(hash)) ekranKarta(id, true); });
-    return;
-  }
-  if (!p) {
-    ustawTytul('Przepis');
-    widok.innerHTML = `<div class="info">Nie znalazłam tego przepisu. Może został usunięty.</div>
-      <a class="przycisk obrys" href="#/przepisy">Wróć do listy</a>`;
-    return;
-  }
-  ustawTytul('Przepis');
-  const r = RODZAJE[p.rodzaj] || NIEZNANY;
-  const etykiety = [r.nazwa || p.rodzaj, p.typ, p.kuchnia, ...String(p.dieta || '').split(',').map((x) => x.trim()), STATUSY[p.status] || p.status]
-    .filter(Boolean);
-  const naIle = [p.porcje ? `${p.porcje} ${p.porcje_czego || 'porcji'}` : '', p.forma].filter(Boolean).join(' · ');
-  const zrodlo = p.zrodlo || domena(p.link);
-
-  widok.innerHTML = `
-    <a class="wstecz" href="#/przepisy">← Wszystkie przepisy</a>
-    <div class="naglowek-przepisu ramka" style="--k-tlo:${r.tlo};--k-tekst:${r.tekst}">${esc((p.nazwa || '?').charAt(0))}</div>
-    <h2>${esc(p.nazwa)}</h2>
-    ${p.opis ? `<p class="opis">${esc(p.opis)}</p>` : ''}
-    ${etykiety.length ? `<div class="etykiety">${etykiety.map((e) => `<span>${esc(e)}</span>`).join('')}</div>` : ''}
-    ${naIle ? `<div class="na-ile"><span>Na</span> ${esc(naIle)}</div>` : ''}
-
-    <div class="etykieta-sekcji">Składniki</div>
-    ${p.skladniki.length ? listaSkladnikow(p.skladniki) : '<p class="opis">Brak składników.</p>'}
-
-    <div class="etykieta-sekcji">Kroki</div>
-    ${p.kroki.length ? `<ol class="kroki">${p.kroki.map((k) => `
-      <li>
-        ${k.tytul ? `<strong>${esc(k.tytul)}</strong>` : ''}
-        <span>${esc(k.tresc)}</span>
-        ${Number(k.minutnik_min) ? `<span class="minutnik">⏱ ${esc(k.minutnik_min)} min</span>` : ''}
-      </li>`).join('')}</ol>` : '<p class="opis">Brak kroków.</p>'}
-
-    ${p.wskazowki ? `<div class="etykieta-sekcji">Wskazówki</div><div class="karta wskazowki">${esc(p.wskazowki)}</div>` : ''}
-
-    ${zrodlo || p.link ? `<div class="etykieta-sekcji">Źródło</div>
-      <p class="opis">${p.link ? `<a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(zrodlo || p.link)} ↗</a>` : esc(zrodlo)}</p>` : ''}
-
-    <div class="rzad akcje">
-      <a class="przycisk obrys" href="#/edytuj/${encodeURIComponent(p.id)}">Edytuj</a>
-      <button class="przycisk cichy" type="button" id="usun">Usuń</button>
-    </div>`;
-
-  widok.querySelector('#usun').addEventListener('click', async (e) => {
-    if (!confirm(`Usunąć przepis „${p.nazwa}”? Tego nie da się cofnąć.`)) return;
-    e.target.disabled = true;
-    e.target.textContent = 'Usuwam…';
-    try {
-      await dane.usunPrzepis(p.id);
-      pokazKomunikat('Usunięto przepis.');
-      location.hash = '#/przepisy';
-    } catch (err) {
-      e.target.disabled = false;
-      e.target.textContent = 'Usuń';
-      pokazKomunikat(err.message);
-    }
   });
 }
 

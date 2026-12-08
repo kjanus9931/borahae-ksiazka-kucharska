@@ -264,3 +264,88 @@ fieldset.diety legend { font-weight: 600; font-size: 14px; padding: 0; margin-bo
   .widok { padding: 24px 24px 40px; }
   .komunikat { bottom: 24px; }
 }
+
+/* Przelicznik na karcie */
+.przelicznik summary { cursor: pointer; font-family: var(--szeryf); font-style: italic; font-size: 20px; min-height: 32px; }
+.przelicznik[open] summary { margin-bottom: 4px; }
+.przel-tryby { display: grid; grid-template-columns: repeat(3, 1fr); border: 1.5px solid var(--obwodka); border-radius: 10px; overflow: hidden; }
+.przel-tryby button { min-height: 44px; border: 0; background: transparent; color: var(--przygaszony); font-weight: 600; font-size: 14px; }
+.przel-tryby button + button { border-left: 1px solid var(--obwodka); }
+.przel-tryby button[aria-pressed="true"] { background: var(--fiolet); color: #FFFFFF; }
+#przel-panel { display: flex; flex-direction: column; gap: 10px; }
+.licznik { display: flex; align-items: center; gap: 8px; }
+.licznik .przycisk { min-width: 48px; padding: 0; font-size: 22px; }
+.licznik input, .mam-wiersz input, .forma-wiersz input, .forma-wiersz select, #przel-panel select {
+  min-height: 46px; padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--obwodka); background: var(--tlo); font-size: 16px;
+}
+.licznik input { width: 72px; text-align: center; font-weight: 600; font-size: 18px; }
+.licznik .czego { font-family: var(--szeryf); font-style: italic; font-size: 18px; }
+.szybkie { display: flex; flex-wrap: wrap; gap: 8px; }
+.szybkie .przycisk { min-height: 44px; padding: 0 14px; }
+.przycisk.wybrane { border-color: var(--zloto); color: var(--zloto); }
+.mam-wiersz, .forma-wiersz { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mam-wiersz input { width: 110px; }
+.forma-wiersz input { width: 84px; }
+.przel-wynik { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-top: 6px; border-top: 1px solid var(--linia); }
+.przel-wynik > span:first-child { font-weight: 600; color: var(--zloto); }
+.przel-wynik .przycisk { min-height: 40px; }
+.skladniki .ile.przeliczone { color: var(--lawenda); }
+.ilosc-w-kroku { font-weight: 600; color: var(--zloto); white-space: nowrap; }
+.przycisk.gotuj { min-height: 56px; font-size: 17px; background: linear-gradient(135deg, var(--fiolet), #5B2A8A); box-shadow: inset 0 0 0 1px rgba(212, 175, 90, 0.6); }
+
+/* Tryb gotowania */
+body.gotowanie .dol { display: none; }
+body.gotowanie { padding-left: 0; }
+body.gotowanie .widok { padding-bottom: calc(110px + env(safe-area-inset-bottom)); max-width: 1200px; }
+.gotowanie-gora { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.gotowanie-gora .gdzie { font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--zloto); }
+.postep { height: 4px; border-radius: 4px; background: var(--sliwka); overflow: hidden; }
+.postep span { display: block; height: 100%; background: var(--zloto); transition: width 0.25s; }
+.gotowanie-tresc { display: flex; flex-direction: column; gap: 18px; min-height: 50vh; }
+.krok-glowny { display: flex; flex-direction: column; gap: 14px; }
+.krok-glowny h2 { font-size: 32px; }
+.numer-kroku {
+  width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  border: 2px solid var(--zloto); color: var(--zloto); font-family: var(--szeryf); font-style: italic; font-size: 26px;
+}
+.tresc-kroku { margin: 0; font-size: 22px; line-height: 1.5; }
+.minutnik-start { align-self: flex-start; min-height: 52px; font-size: 16px; }
+.krok-boczny { background: var(--powierzchnia); border: 1px solid var(--linia); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.krok-glowny.koniec { align-items: flex-start; padding-top: 20px; }
+.odhacz { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.odhacz button {
+  width: 100%; min-height: 52px; display: flex; align-items: center; gap: 12px; text-align: left;
+  padding: 8px 14px; border-radius: 10px; border: 1.5px solid var(--obwodka); background: var(--powierzchnia); font-size: 17px;
+}
+.odhacz .ile { flex: none; min-width: 90px; font-weight: 600; color: var(--zloto); }
+.odhacz small { color: var(--przygaszony); font-size: 13px; }
+.odhacz button[aria-pressed="true"] { opacity: 0.45; text-decoration: line-through; border-style: dashed; }
+.gotowanie-dol {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: grid; grid-template-columns: 1fr 2fr; gap: 10px;
+  padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--powierzchnia); border-top: 1px solid var(--linia-mocna);
+}
+.gotowanie-dol .przycisk { min-height: 56px; font-size: 17px; padding: 0 10px; white-space: nowrap; }
+@media (min-width: 900px) {
+  .gotowanie-tresc { display: grid; grid-template-columns: 3fr 2fr; align-items: start; gap: 28px; }
+  .tresc-kroku { font-size: 26px; }
+  .gotowanie-dol { max-width: 1200px; margin: 0 auto; border: 1px solid var(--linia-mocna); border-bottom: 0; border-radius: 12px 12px 0 0; }
+}
+
+/* Minutniki (na każdym ekranie) */
+.minutniki {
+  position: sticky; top: calc(65px + env(safe-area-inset-top)); z-index: 4;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 8px 10px;
+  background: rgba(26, 20, 32, 0.92); border-bottom: 1px solid var(--linia);
+}
+.minutnik-chip {
+  pointer-events: auto; display: flex; align-items: center; gap: 10px; padding: 4px 4px 4px 14px; border-radius: 999px;
+  background: var(--sliwka); border: 1.5px solid var(--zloto); box-shadow: 0 4px 16px rgba(0,0,0,0.45); font-size: 14px;
+}
+.minutnik-chip .nazwa { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--przygaszony); }
+.minutnik-chip .czas { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--zloto); }
+.minutnik-chip button { min-width: 40px; min-height: 36px; border-radius: 999px; border: 0; background: rgba(255,255,255,0.08); font-weight: 600; }
+.minutnik-chip.dzwoni { background: var(--zloto); border-color: var(--zloto); animation: dzwoni 0.8s ease-in-out infinite alternate; }
+.minutnik-chip.dzwoni .nazwa, .minutnik-chip.dzwoni .czas, .minutnik-chip.dzwoni button { color: var(--tlo); }
+@keyframes dzwoni { from { transform: scale(1); } to { transform: scale(1.06); } }
+
+@media (prefers-reduced-motion: reduce) { .minutnik-chip.dzwoni { animation: none; } }

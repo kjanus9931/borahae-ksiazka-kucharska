@@ -37,5 +37,10 @@ export function zaznaczZakladke(nazwa) {
   });
 }
 
+// Ekran może zostawić sprzątanie na chwilę wyjścia (np. tryb gotowania)
+let sprzatanie = null;
+export function przyWyjsciu(fn) { sprzatanie = fn; }
+export function sprzataj() { if (sprzatanie) { const f = sprzatanie; sprzatanie = null; f(); } }
+
 /** Czy użytkowniczka nadal jest na tym samym ekranie (po wczytaniu danych w tle). */
 export function wciazNa(hash) { return location.hash === hash; }

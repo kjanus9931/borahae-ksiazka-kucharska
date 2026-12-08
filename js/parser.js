@@ -2,11 +2,12 @@
 import { ilosc } from './format.js';
 // Składnik: „190 g mąka pszenna (typ 450–550)” → ilość 190, jednostka g, składnik „mąka pszenna”, dopisek „typ 450–550”.
 
-const JEDNOSTKI = {
+export const JEDNOSTKI = {
   g: 'g', gr: 'g', gram: 'g', gramy: 'g', gramów: 'g', gramow: 'g', grams: 'g', gramy_: 'g',
   dag: 'dag', dkg: 'dag', kg: 'kg', kilogram: 'kg', kilogramy: 'kg', kilogramów: 'kg',
   ml: 'ml', mililitr: 'ml', mililitry: 'ml', mililitrów: 'ml', milliliters: 'ml', millilitres: 'ml', milliliter: 'ml',
   l: 'l', litr: 'l', litry: 'l', litrów: 'l', liter: 'l', liters: 'l', litre: 'l', litres: 'l',
+  łyżeczką: 'łyżeczka', łyżeczkami: 'łyżeczka', łyżką: 'łyżka', łyżkami: 'łyżka', szklanką: 'szklanka', szklankami: 'szklanka', kostką: 'kostka', szczyptą: 'szczypta', garścią: 'garść', puszką: 'puszka',
   łyżeczka: 'łyżeczka', łyżeczki: 'łyżeczka', łyżeczek: 'łyżeczka', łyżeczkę: 'łyżeczka', teaspoon: 'łyżeczka', teaspoons: 'łyżeczka', tsp: 'łyżeczka', łyżecz: 'łyżeczka',
   łyżka: 'łyżka', łyżki: 'łyżka', łyżek: 'łyżka', łyżkę: 'łyżka', tablespoon: 'łyżka', tablespoons: 'łyżka', tbsp: 'łyżka',
   szklanka: 'szklanka', szklanki: 'szklanka', szklanek: 'szklanka', szklankę: 'szklanka', cup: 'szklanka', cups: 'szklanka',
@@ -22,7 +23,7 @@ const JEDNOSTKI = {
 };
 const ULAMKI = { '¼': 0.25, '½': 0.5, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': 0.125 };
 
-function liczbaZTekstu(t) {
+export function liczbaZTekstu(t) {
   t = t.trim();
   if (ULAMKI[t] !== undefined) return ULAMKI[t];
   let m = t.match(/^(\d+)\s*([¼½¾⅓⅔⅛])$/);

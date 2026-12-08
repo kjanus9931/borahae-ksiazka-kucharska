@@ -1,8 +1,11 @@
 // Borahae: główny plik aplikacji. Prosty router na podstawie adresu (#/przepisy itd.).
 import { ustawienia, zapiszUstawienia, polaczono, trybProbny, wywolaj } from './api.js';
 import * as dane from './dane.js';
-import { esc, widok, ustawTytul, zaznaczZakladke } from './wspolne.js';
-import { ekranLista, ekranKarta, ekranFormularz } from './przepisy.js';
+import { esc, widok, ustawTytul, zaznaczZakladke, sprzataj } from './wspolne.js';
+import { ekranLista, ekranFormularz } from './przepisy.js';
+import { ekranKarta } from './karta.js';
+import { ekranGotowanie } from './gotowanie.js';
+import * as minutniki from './minutniki.js';
 
 function powitanie() {
   const g = new Date().getHours();
@@ -114,11 +117,13 @@ const TRASY = {
   przepisy: (id) => (id ? ekranKarta(id) : ekranLista()),
   dodaj: () => ekranFormularz(null),
   edytuj: (id) => ekranFormularz(id),
+  gotuj: (id) => ekranGotowanie(id),
   menu: ekranMenu,
   ustawienia: ekranUstawienia
 };
 
 function pokazEkran() {
+  sprzataj();
   const [nazwa, id] = location.hash.replace(/^#\/?/, '').split('/');
   (TRASY[nazwa] || ekranStart)(id ? decodeURIComponent(id) : '');
   widok.focus({ preventScroll: true });
@@ -127,6 +132,7 @@ function pokazEkran() {
 
 window.addEventListener('hashchange', pokazEkran);
 pokazEkran();
+minutniki.start();
 
 // Stare zapamiętane dane z pierwszej wersji nie są już potrzebne
 localStorage.removeItem('borahae.pamiec.przepisy');
