@@ -1,79 +1,9 @@
-// Ekrany przepisów: lista i formularz (karta jest w karta.js) dodawania i edycji.
-import { polaczono, trybProbny } from './api.js';
+// Formularz dodawania i edycji przepisu.
+import { polaczono, trybProbny, wywolaj } from './api.js';
 import * as dane from './dane.js';
 import { parsujCaly, parsujSkladniki, parsujKroki, skladnikiNaTekst, krokiNaTekst } from './parser.js';
 import { ilosc, domena } from './format.js';
-import { esc, widok, RODZAJE, NIEZNANY, STATUSY, pokazKomunikat, ustawTytul, zaznaczZakladke, wciazNa } from './wspolne.js';
-
-// ---------- Lista ----------
-let szukane = '';
-
-function kafel(p) {
-  const r = RODZAJE[p.rodzaj] || NIEZNANY;
-  const status = STATUSY[p.status] || '';
-  const opis = [r.nazwa || p.rodzaj, p.zrodlo].filter(Boolean).join(' · ');
-  return `
-    <a class="kafel" href="#/przepisy/${encodeURIComponent(p.id)}">
-      <div class="obraz ramka" style="--k-tlo:${r.tlo};--k-tekst:${r.tekst}">
-        ${esc((p.nazwa || '?').charAt(0))}
-        ${status ? `<span class="status">${esc(status)}</span>` : ''}
-      </div>
-      <div class="podpis"><strong>${esc(p.nazwa)}</strong>${opis ? `<span>${esc(opis)}</span>` : ''}</div>
-    </a>`;
-}
-
-function bezOgonkow(t) {
-  return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l');
-}
-
-export function ekranLista() {
-  ustawTytul('Moje przepisy');
-  zaznaczZakladke('przepisy');
-  const hash = location.hash;
-  widok.innerHTML = `
-    <div id="stan"></div>
-    <div class="rzad szukaj">
-      <input id="szukaj" type="search" placeholder="Szukaj: nazwa albo składnik" value="${esc(szukane)}" aria-label="Szukaj przepisu">
-      <a class="przycisk" href="#/dodaj">+ Dodaj przepis</a>
-    </div>
-    <div id="lista"></div>`;
-  const stan = widok.querySelector('#stan');
-  const lista = widok.querySelector('#lista');
-
-  const rysujListe = () => {
-    const wszystkie = dane.przepisy().slice().reverse();
-    const q = bezOgonkow(szukane.trim());
-    const pasuje = !q ? wszystkie : wszystkie.filter((p) => {
-      const skl = dane.przepis(p.id).skladniki.map((s) => s.skladnik).join(' ');
-      return bezOgonkow([p.nazwa, p.opis, p.typ, p.kuchnia, p.zrodlo, skl].join(' ')).includes(q);
-    });
-    if (!wszystkie.length) {
-      lista.innerHTML = dane.czyWczytano() || !polaczono()
-        ? '<p class="opis">Jeszcze pusto. Kliknij „+ Dodaj przepis”.</p>' : '';
-      return;
-    }
-    lista.innerHTML = `
-      <div class="etykieta-sekcji">${q ? `${pasuje.length} z ${wszystkie.length}` : `${wszystkie.length} w książce`}</div>
-      ${pasuje.length ? `<div class="siatka">${pasuje.map(kafel).join('')}</div>` : '<p class="opis">Nic nie pasuje.</p>'}`;
-  };
-
-  widok.querySelector('#szukaj').addEventListener('input', (e) => { szukane = e.target.value; rysujListe(); });
-  rysujListe();
-
-  if (!polaczono()) {
-    stan.innerHTML = '<div class="info">Najpierw połącz aplikację z arkuszem w <a href="#/ustawienia">Ustawieniach</a>.</div>';
-    return;
-  }
-  if (!dane.czyWczytano()) stan.innerHTML = '<div class="info">Wczytuję przepisy…</div>';
-  dane.odswiez().then(() => {
-    if (!wciazNa(hash)) return;
-    stan.innerHTML = trybProbny() ? '<div class="info">Tryb próbny: przepisy są tylko w tej przeglądarce.</div>' : '';
-    rysujListe();
-  }).catch((err) => {
-    if (!wciazNa(hash)) return;
-    stan.innerHTML = `<div class="info blad">Nie udało się wczytać z arkusza: ${esc(err.message)}${dane.przepisy().length ? ' Pokazuję ostatnio zapamiętane.' : ''}</div>`;
-  });
-}
+import { esc, widok, STATUSY, pokazKomunikat, ustawTytul, zaznaczZakladke } from './wspolne.js';
 
 // ---------- Formularz ----------
 const NOWA = '__nowa__';
@@ -134,6 +64,24 @@ export function ekranFormularz(id) {
         <label for="nazwa">Nazwa *</label>
         <input id="nazwa" name="nazwa" required maxlength="150" value="${esc(v.nazwa)}" placeholder="np. Chlebek z cukinią">
       </div>
+
+      <div class="kolumny">
+        <div class="pole szeroko"><label for="link">Link do przepisu</label><input id="link" name="link" inputmode="url" value="${esc(v.link)}" placeholder="https://…"></div>
+        <div class="pole"><label for="zrodlo">Źródło</label><input id="zrodlo" name="zrodlo" list="lista-zrodel" value="${esc(v.zrodlo)}" placeholder="np. kwestiasmaku.com, mama">
+          <datalist id="lista-zrodel">${dane.zrodla().map((z) => `<option value="${esc(z)}">`).join('')}</datalist></div>
+      </div>
+
+      <div class="pole">
+        <label for="zdjecie">Zdjęcie</label>
+        <div class="zdjecie-wiersz">
+          <div class="zdjecie-podglad" id="zdjecie-podglad"></div>
+          <div class="zdjecie-pola">
+            <input id="zdjecie" name="zdjecie" inputmode="url" value="${esc(v.zdjecie)}" placeholder="adres obrazka">
+            <button type="button" class="przycisk obrys" id="pobierz-zdjecie">Pobierz z linku przepisu</button>
+          </div>
+        </div>
+        <small id="zdjecie-info">Po wklejeniu linku zdjęcie pobierze się samo, jeśli strona je udostępnia. Własne zdjęcie z telefonu dojdzie później.</small>
+      </div>
       <div class="pole">
         <label for="opis">Krótki opis</label>
         <textarea id="opis" name="opis" rows="2" class="niski">${esc(v.opis)}</textarea>
@@ -178,12 +126,6 @@ export function ekranFormularz(id) {
         <textarea id="wskazowki" name="wskazowki" rows="3" class="niski">${esc(v.wskazowki)}</textarea>
       </div>
 
-      <div class="kolumny">
-        <div class="pole szeroko"><label for="link">Link do przepisu</label><input id="link" name="link" inputmode="url" value="${esc(v.link)}" placeholder="https://…"></div>
-        <div class="pole"><label for="zrodlo">Źródło</label><input id="zrodlo" name="zrodlo" list="lista-zrodel" value="${esc(v.zrodlo)}" placeholder="np. kwestiasmaku.com, mama">
-          <datalist id="lista-zrodel">${dane.zrodla().map((z) => `<option value="${esc(z)}">`).join('')}</datalist></div>
-      </div>
-
       <div class="zapis">
         <button class="przycisk" type="submit" id="zapisz">${edycja ? 'Zapisz zmiany' : 'Zapisz przepis'}</button>
       </div>
@@ -215,9 +157,40 @@ export function ekranFormularz(id) {
     });
   });
 
-  // Źródło podpowiada się z adresu strony
+  // Zdjęcie: podgląd i pobieranie ze strony przepisu
+  const podgladZdjecia = widok.querySelector('#zdjecie-podglad');
+  const infoZdjecia = widok.querySelector('#zdjecie-info');
+  const pokazZdjecie = () => {
+    const a = f.zdjecie.value.trim();
+    podgladZdjecia.innerHTML = /^(https?:\/\/|ikony\/)/i.test(a)
+      ? `<img class="zdjecie" src="${esc(a)}" alt="Podgląd zdjęcia" referrerpolicy="no-referrer">` : '<span>brak</span>';
+  };
+  f.zdjecie.addEventListener('input', pokazZdjecie);
+  pokazZdjecie();
+
+  const pobierzZLinku = async (cicho) => {
+    const adres = f.link.value.trim();
+    if (!/^https?:\/\//i.test(adres)) { if (!cicho) pokazKomunikat('Najpierw wklej link do przepisu (zaczyna się od https://).'); return; }
+    if (!polaczono()) return;
+    const b = widok.querySelector('#pobierz-zdjecie');
+    b.disabled = true; b.textContent = 'Pobieram…';
+    try {
+      const { obraz, tytul } = await wywolaj('podgladLinku', { adres });
+      if (obraz) { f.zdjecie.value = obraz; pokazZdjecie(); infoZdjecia.textContent = 'Zdjęcie pobrane ze strony. Jeśli się nie podoba, wyczyść pole.'; }
+      else infoZdjecia.textContent = 'Ta strona nie udostępnia zdjęcia. Możesz wkleić adres obrazka ręcznie.';
+      if (tytul && !f.nazwa.value.trim()) f.nazwa.value = tytul;
+    } catch (err) {
+      infoZdjecia.textContent = 'Nie udało się pobrać zdjęcia: ' + err.message;
+    } finally {
+      b.disabled = false; b.textContent = 'Pobierz z linku przepisu';
+    }
+  };
+  widok.querySelector('#pobierz-zdjecie').addEventListener('click', () => pobierzZLinku(false));
+
+  // Po wklejeniu linku: źródło i zdjęcie podpowiadają się same
   f.link.addEventListener('change', () => {
     if (!f.zrodlo.value.trim()) f.zrodlo.value = domena(f.link.value.trim());
+    if (!f.zdjecie.value.trim()) pobierzZLinku(true);
   });
 
   // Wklej cały przepis → pola
@@ -256,7 +229,7 @@ export function ekranFormularz(id) {
       status: f.status.value,
       link: f.link.value.trim(),
       zrodlo: f.zrodlo.value.trim(),
-      zdjecie: p ? p.zdjecie || '' : '',
+      zdjecie: f.zdjecie.value.trim(),
       wskazowki: f.wskazowki.value.trim()
     };
     const skladniki = parsujSkladniki(f.skladniki.value).map((s) => ({ ...s, nr: '', podprzepis_id: '' }));

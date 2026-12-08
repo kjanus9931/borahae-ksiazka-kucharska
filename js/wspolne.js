@@ -1,5 +1,6 @@
 // Rzeczy wspólne dla wszystkich ekranów.
-export { esc } from './format.js';
+import { esc } from './format.js';
+export { esc };
 
 export const widok = document.getElementById('widok');
 const tytul = document.getElementById('tytul');
@@ -36,6 +37,17 @@ export function zaznaczZakladke(nazwa) {
     else a.removeAttribute('aria-current');
   });
 }
+
+/** Środek ramki przepisu: zdjęcie, a gdy go nie ma (albo się nie wczyta), pierwsza litera nazwy. */
+export function obrazPrzepisu(p) {
+  const litera = `<span class="litera">${esc((p.nazwa || '?').charAt(0))}</span>`;
+  if (!p.zdjecie || !/^(https?:\/\/|ikony\/)/i.test(String(p.zdjecie))) return litera;
+  return litera + `<img class="zdjecie" src="${esc(p.zdjecie)}" alt="" loading="lazy" referrerpolicy="no-referrer">`;
+}
+// Zdjęcie, które się nie wczyta (np. strona go nie udostępnia), znika i zostaje litera
+document.addEventListener('error', (e) => {
+  if (e.target instanceof HTMLImageElement && e.target.classList.contains('zdjecie')) e.target.remove();
+}, true);
 
 // Ekran może zostawić sprzątanie na chwilę wyjścia (np. tryb gotowania)
 let sprzatanie = null;

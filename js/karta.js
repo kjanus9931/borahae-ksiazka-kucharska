@@ -1,9 +1,9 @@
 // Karta przepisu z przelicznikiem „Na ile?”.
-import { polaczono } from './api.js';
+import { polaczono, wywolaj } from './api.js';
 import * as dane from './dane.js';
 import { domena, liczba, plural, ulamek } from './format.js';
 import { iloscPo, trescKroku, parsujForme, powierzchnia, opisMnoznika } from './przelicz.js';
-import { esc, widok, RODZAJE, NIEZNANY, STATUSY, pokazKomunikat, ustawTytul, zaznaczZakladke, wciazNa } from './wspolne.js';
+import { esc, widok, RODZAJE, NIEZNANY, STATUSY, pokazKomunikat, ustawTytul, zaznaczZakladke, wciazNa, obrazPrzepisu } from './wspolne.js';
 
 // Przeliczenie pamiętane osobno dla każdego przepisu, dopóki aplikacja jest otwarta
 const przeliczenia = {};
@@ -139,7 +139,8 @@ export function ekranKarta(id, probowano = false) {
 
   widok.innerHTML = `
     <a class="wstecz" href="#/przepisy">← Wszystkie przepisy</a>
-    <div class="naglowek-przepisu ramka" style="--k-tlo:${r.tlo};--k-tekst:${r.tekst}">${esc((p.nazwa || '?').charAt(0))}</div>
+    <div class="naglowek-przepisu ramka" style="--k-tlo:${r.tlo};--k-tekst:${r.tekst}">${obrazPrzepisu(p)}</div>
+    ${p.link && !p.zdjecie && polaczono() ? '<button type="button" class="link-przycisk" id="zdjecie-z-linku">Pobierz zdjęcie ze strony przepisu</button>' : ''}
     <h2>${esc(p.nazwa)}</h2>
     ${p.opis ? `<p class="opis">${esc(p.opis)}</p>` : ''}
     ${etykiety.length ? `<div class="etykiety">${etykiety.map((e) => `<span>${esc(e)}</span>`).join('')}</div>` : ''}
@@ -273,6 +274,25 @@ export function ekranKarta(id, probowano = false) {
   }));
   rysujPanel();
   rysujIlosci();
+
+  // Starszy przepis z linkiem, ale bez zdjęcia: pobierz je i zapisz
+  const zLinku = widok.querySelector('#zdjecie-z-linku');
+  if (zLinku) zLinku.addEventListener('click', async () => {
+    zLinku.disabled = true;
+    zLinku.textContent = 'Pobieram zdjęcie…';
+    try {
+      const { obraz } = await wywolaj('podgladLinku', { adres: p.link });
+      if (!obraz) { zLinku.textContent = 'Ta strona nie udostępnia zdjęcia.'; return; }
+      const { skladniki, kroki, dodano, zmieniono, ...pola } = p;
+      await dane.zapiszPrzepis({ ...pola, zdjecie: obraz }, skladniki, kroki);
+      pokazKomunikat('Zdjęcie zapisane.');
+      if (wciazNa('#/przepisy/' + encodeURIComponent(p.id))) ekranKarta(p.id);
+    } catch (err) {
+      zLinku.disabled = false;
+      zLinku.textContent = 'Pobierz zdjęcie ze strony przepisu';
+      pokazKomunikat('Nie udało się: ' + err.message);
+    }
+  });
 
   widok.querySelector('#usun').addEventListener('click', async (e) => {
     if (!confirm(`Usunąć przepis „${p.nazwa}”? Tego nie da się cofnąć.`)) return;

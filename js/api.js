@@ -43,7 +43,10 @@ export async function wywolaj(akcja, dane = {}) {
   let json;
   try { json = await odp.json(); }
   catch { throw new Error('Skrypt odpowiedział czymś dziwnym. Sprawdź, czy adres kończy się na /exec i czy skrypt jest wdrożony dla „Każdy”.'); }
-  if (!json.ok) throw new Error(json.blad || 'Nieznany błąd skryptu.');
+  if (!json.ok) {
+    if (/^Nieznana akcja/.test(json.blad || '')) throw new Error('Skrypt Google jest w starszej wersji. Wklej jego nowy kod i zrób „Nowa wersja” wdrożenia (instrukcja w notatce „Skrypt Google”).');
+    throw new Error(json.blad || 'Nieznany błąd skryptu.');
+  }
   return json;
 }
 
@@ -64,6 +67,7 @@ function demo(akcja, dane) {
   const teraz = new Date().toISOString();
   switch (akcja) {
     case 'ping': return { ok: true, arkusz: 'Tryb próbny (bez arkusza)', gotowy: true };
+    case 'podgladLinku': return { ok: true, obraz: 'ikony/ikona-512.png', tytul: 'Przepis z linku (tryb próbny)' };
     case 'przygotuj': return { ok: true, utworzone: [] };
     case 'listaPrzepisow': return { ok: true, przepisy: d.przepisy };
     case 'wszystko': return { ok: true, ...d };

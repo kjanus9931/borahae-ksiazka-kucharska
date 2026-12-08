@@ -2,7 +2,8 @@
 import { ustawienia, zapiszUstawienia, polaczono, trybProbny, wywolaj } from './api.js';
 import * as dane from './dane.js';
 import { esc, widok, ustawTytul, zaznaczZakladke, sprzataj } from './wspolne.js';
-import { ekranLista, ekranFormularz } from './przepisy.js';
+import { ekranFormularz } from './przepisy.js';
+import { ekranLista, ekranZrodla } from './lista.js';
 import { ekranKarta } from './karta.js';
 import { ekranGotowanie } from './gotowanie.js';
 import * as minutniki from './minutniki.js';
@@ -118,6 +119,7 @@ const TRASY = {
   dodaj: () => ekranFormularz(null),
   edytuj: (id) => ekranFormularz(id),
   gotuj: (id) => ekranGotowanie(id),
+  zrodla: ekranZrodla,
   menu: ekranMenu,
   ustawienia: ekranUstawienia
 };

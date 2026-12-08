@@ -71,6 +71,8 @@ function doPost(e) {
       case 'dodajSlownik':
         dodajSlownik(String(zap.etykieta || ''), String(zap.wartosc || ''));
         return odpowiedz({ ok: true });
+      case 'podgladLinku':
+        return odpowiedz(Object.assign({ ok: true }, podgladLinku(String(zap.adres || ''))));
       default:
         return odpowiedz({ ok: false, blad: 'Nieznana akcja: ' + zap.akcja });
     }
@@ -247,4 +249,65 @@ function dodajSlownik(etykieta, wartosc) {
     return String(w[0]).trim() === etykieta && String(w[1]).trim().toLowerCase() === wartosc.toLowerCase();
   });
   if (!jest) ark.appendRow([etykieta, bezpieczny(wartosc)]);
+}
+
+// ---------- Kawałek 4: zdjęcie i tytuł z linku ----------
+
+/** Pobiera stronę przepisu i wyciąga z niej obrazek podglądu (og:image) i tytuł. */
+function podgladLinku(adres) {
+  adres = adres.trim();
+  if (!/^https?:\/\/[^\s]+$/i.test(adres)) throw new Error('To nie wygląda na adres strony.');
+  let odp;
+  try {
+    odp = UrlFetchApp.fetch(adres, {
+      muteHttpExceptions: true,
+      followRedirects: true,
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; Borahae)', 'Accept-Language': 'pl,en;q=0.8' }
+    });
+  } catch (err) {
+    throw new Error('Nie udało się otworzyć strony.');
+  }
+  const kod = odp.getResponseCode();
+  if (kod >= 400) throw new Error('Strona nie chce się pokazać (kod ' + kod + ').');
+  const html = odp.getContentText().slice(0, 600000);
+
+  function meta(nazwa) {
+    const n = nazwa.replace(/\./g, '\\.');
+    const wzory = [
+      new RegExp('<meta[^>]+(?:property|name)=["\']' + n + '["\'][^>]*content=(?:"([^"]*)"|\'([^\']*)\')', 'i'),
+      new RegExp('<meta[^>]+content=(?:"([^"]*)"|\'([^\']*)\')[^>]*(?:property|name)=["\']' + n + '["\']', 'i')
+    ];
+    for (let i = 0; i < wzory.length; i++) {
+      const m = html.match(wzory[i]);
+      if (m) return odkoduj(m[1] || m[2] || '').trim();
+    }
+    return '';
+  }
+  function odkoduj(t) {
+    return t.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+      .replace(/&#(\d+);/g, function (_, d) { return String.fromCharCode(Number(d)); });
+  }
+
+  let obraz = meta('og:image:secure_url') || meta('og:image') || meta('og:image:url') || meta('twitter:image') || meta('twitter:image:src');
+  if (obraz) {
+    const poczatek = adres.match(/^https?:\/\/[^\/]+/i)[0];
+    if (obraz.indexOf('//') === 0) obraz = 'https:' + obraz;
+    else if (obraz.charAt(0) === '/') obraz = poczatek + obraz;
+    else if (!/^https?:\/\//i.test(obraz)) obraz = '';
+  }
+  let tytul = meta('og:title') || meta('twitter:title');
+  if (!tytul) {
+    const t = html.match(/<title[^>]*>([^<]+)<\/title>/i);
+    tytul = t ? odkoduj(t[1]).trim() : '';
+  }
+  return { obraz: obraz.slice(0, 2000), tytul: tytul.slice(0, 200) };
+}
+
+/**
+ * Uruchom tę funkcję raz z edytora (wybierz ją z listy u góry i kliknij „Uruchom”),
+ * żeby Google zapytał o zgodę na pobieranie stron. Bez tej zgody zdjęcia z linków nie zadziałają.
+ */
+function autoryzuj() {
+  UrlFetchApp.fetch('https://www.google.com', { muteHttpExceptions: true });
+  Logger.log('Gotowe, zgoda udzielona.');
 }
